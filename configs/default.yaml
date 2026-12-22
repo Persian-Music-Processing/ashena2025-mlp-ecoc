@@ -1,0 +1,65 @@
+# Default experiment configuration for Ashena & Ghaderi (2025) MLP-ECOC reproduction.
+# See docs/reproduction_notes.md for rationale behind every design choice where
+# the paper was underspecified.
+
+seed: 42
+
+audio:
+  sr: 22050
+  hop_length: 512
+  n_mfcc: 13
+  n_mels: 128
+  n_chroma: 24
+  # "cqt" matches Fig. 3 quarter-tone notation & preserves 50-cent low-frequency resolution.
+  # Set to "stft" for ablation comparison.
+  chroma_method: cqt
+  # "true" matches Fig. 4 dB spectrogram scaling and stabilizes temporal averaging across artists.
+  mel_db: true
+  # Reference for power_to_db: "max" (gain-invariant per track) or 1.0 (absolute).
+  mel_db_ref: max
+
+features:
+  # Any non-empty subset of ["mfcc", "chroma", "mel"]. Total default = 13 + 24 + 128 = 165.
+  subset:
+    - mfcc
+    - chroma
+    - mel
+  # Per-feature normalization fit strictly on the training split (no leakage).
+  # Options: "standard", "minmax", "none".
+  normalization: standard
+
+ecoc:
+  # Options: "exhaustive" (63 bits for 7 classes) or "bch".
+  matrix: exhaustive
+  # Used only when matrix == "bch". Paper Table 6 evaluates: 6, 7, 8, 16.
+  code_bits: 63
+  # Decoding rule over sigmoid outputs.
+  # Options: "euclidean" (default soft decoding), "l1", "bce", "hamming".
+  decoder: euclidean
+
+model:
+  # Architecture from Sec. 5.4.1 / Fig. 1: input_dim -> hidden1 (ReLU) -> hidden2 (ReLU) -> 1 (Sigmoid).
+  hidden1: 165
+  hidden2: 32
+  dropout: 0.0
+  # "independent": L separate binary MLPs (matches Sec. 5.4.2 & Fig. 7).
+  # "shared": single shared backbone with L sigmoid outputs (parameter-efficiency comparison).
+  mode: independent
+
+training:
+  optimizer: adam
+  lr: 0.001
+  epochs: 20
+  batch_size: 32
+  # Single holdout split (Sec. 5.4.2): 80% train / 20% test, with 20% of train as val.
+  test_size: 0.2
+  val_size: 0.2
+  # Set cv_folds: 5 to produce leak-free out-of-fold predictions across the full dataset
+  # (matching Table 5 / Fig. 6 full-dataset support of 1,786 tracks).
+  cv_folds: 5
+  device: auto
+
+output:
+  dir: outputs/default
+  save_model: true
+  save_plots: true

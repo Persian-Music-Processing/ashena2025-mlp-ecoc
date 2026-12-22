@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets & Credentials (NEVER commit)
+kaggle.json
+kaggle*.json
+.env
+*.pem
+*.key
+
+# Copyrighted paper PDFs (link to DOI instead)
+*.pdf
+
+# Datasets, caches & large binary outputs
+data/
+outputs/
+checkpoints/
+*.zip
+*.tar.gz
+*.mp3
+*.wav
+*.flac
+*.ogg
+*.m4a
+*.pt
+*.pth
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

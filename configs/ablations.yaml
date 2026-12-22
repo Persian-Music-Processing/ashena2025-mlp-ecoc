@@ -1,0 +1,21 @@
+# Ablation grids reproducing Table 6 and Table 7 from Ashena & Ghaderi (2025).
+
+table6_matrix_and_neurons:
+  - { matrix: bch, code_bits: 16, hidden2: 10, paper_acc: 93.95 }
+  - { matrix: bch, code_bits: 8,  hidden2: 20, paper_acc: 94.68 }
+  - { matrix: bch, code_bits: 7,  hidden2: 32, paper_acc: 94.21 }
+  - { matrix: bch, code_bits: 6,  hidden2: 64, paper_acc: 94.57 }
+  - { matrix: bch, code_bits: 6,  hidden2: 128, paper_acc: 94.38 }
+  - { matrix: bch, code_bits: 6,  hidden2: 512, paper_acc: 93.25 }
+  - { matrix: exhaustive, code_bits: 63, hidden2: 16,  paper_acc: 94.95 }
+  - { matrix: exhaustive, code_bits: 63, hidden2: 128, paper_acc: 94.32 }
+  - { matrix: exhaustive, code_bits: 63, hidden2: 32,  paper_acc: 96.32 }
+
+table7_feature_subsets:
+  - { name: "MFCC + chroma + mel spectrogram", features: [mfcc, chroma, mel], paper_acc: 96.32 }
+  - { name: "MFCC + mel spectrogram",          features: [mfcc, mel],         paper_acc: 93.84 }
+  - { name: "Chroma + mel spectrogram",        features: [chroma, mel],       paper_acc: 91.22 }
+  - { name: "MFCC + chroma",                   features: [mfcc, chroma],      paper_acc: 90.23 }
+  - { name: "Mel spectrogram",                 features: [mel],               paper_acc: 88.68 }
+  - { name: "Chroma",                          features: [chroma],            paper_acc: 80.22 }
+  - { name: "MFCC",                            features: [mfcc],              paper_acc: 52.04 }
