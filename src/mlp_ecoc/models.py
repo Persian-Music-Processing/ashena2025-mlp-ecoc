@@ -159,25 +159,34 @@ class MLPECOCEnsemble:
         batch_size: int = 32,
         lr: float = 0.001,
     ) -> list[dict[str, list[float]]]:
-        """Train independent binary MLPs (or shared backbone) with Adam & BCEWithLogitsLoss."""
-        X_tr_t = torch.tensor(X_train, dtype=torch.float32)
-        Y_tr_bits = self.code_matrix[np.asarray(y_train, dtype=np.int64)]  # (N, L)
+        """Train independent binary MLPs (or shared backbone) with Adam & BCEWithLogitsLoss.
+
+        Tensors are kept resident on ``self.device`` using shuffled ``torch.randperm``
+        mini-batches to avoid CPU->GPU transfer overhead on compact tabular audio features.
+        """
+        X_tr_t = torch.tensor(X_train, dtype=torch.float32, device=self.device)
+        Y_tr_bits = torch.tensor(
+            self.code_matrix[np.asarray(y_train, dtype=np.int64)],
+            dtype=torch.float32,
+            device=self.device,
+        )  # (N, L)
+        n_train = X_tr_t.size(0)
         has_val = X_val is not None and y_val is not None
         if has_val:
             X_va_t = torch.tensor(X_val, dtype=torch.float32, device=self.device)
-            Y_va_bits = self.code_matrix[np.asarray(y_val, dtype=np.int64)]
+            Y_va_bits = torch.tensor(
+                self.code_matrix[np.asarray(y_val, dtype=np.int64)],
+                dtype=torch.float32,
+                device=self.device,
+            )
 
         criterion = nn.BCEWithLogitsLoss()
         self.histories = []
 
         if self.mode == "independent":
             for bit_idx, model in enumerate(self.models):
-                y_tr_col = torch.tensor(Y_tr_bits[:, bit_idx], dtype=torch.float32)
-                loader = DataLoader(
-                    TensorDataset(X_tr_t, y_tr_col),
-                    batch_size=batch_size,
-                    shuffle=True,
-                )
+                y_tr_col = Y_tr_bits[:, bit_idx]
+                y_va_col = Y_va_bits[:, bit_idx] if has_val else None
                 optimizer = torch.optim.Adam(model.parameters(), lr=lr)
                 hist: dict[str, list[float]] = {
                     "train_loss": [],
@@ -185,49 +194,39 @@ class MLPECOCEnsemble:
                     "val_loss": [],
                     "val_acc": [],
                 }
-                if has_val:
-                    y_va_col = torch.tensor(
-                        Y_va_bits[:, bit_idx], dtype=torch.float32, device=self.device
-                    )
                 for _ in range(epochs):
                     model.train()
+                    perm = torch.randperm(n_train, device=self.device)
                     running_loss = 0.0
                     correct = 0
-                    total = 0
-                    for xb, yb in loader:
-                        xb = xb.to(self.device)
-                        yb = yb.to(self.device)
-                        optimizer.zero_grad()
+                    for start in range(0, n_train, batch_size):
+                        idx = perm[start : start + batch_size]
+                        xb = X_tr_t[idx]
+                        yb = y_tr_col[idx]
+                        optimizer.zero_grad(set_to_none=True)
                         logits = model(xb)
                         loss = criterion(logits, yb)
                         loss.backward()
                         optimizer.step()
                         bs = xb.size(0)
                         running_loss += float(loss.item()) * bs
-                        preds = (torch.sigmoid(logits) >= 0.5).float()
+                        preds = (logits.detach() >= 0.0).float()
                         correct += int((preds == yb).sum().item())
-                        total += bs
-                    hist["train_loss"].append(running_loss / max(total, 1))
-                    hist["train_acc"].append(correct / max(total, 1))
+                    hist["train_loss"].append(running_loss / max(n_train, 1))
+                    hist["train_acc"].append(correct / max(n_train, 1))
 
-                    if has_val:
+                    if has_val and y_va_col is not None:
                         model.eval()
                         with torch.no_grad():
                             v_logits = model(X_va_t)
                             v_loss = float(criterion(v_logits, y_va_col).item())
-                            v_preds = (torch.sigmoid(v_logits) >= 0.5).float()
+                            v_preds = (v_logits >= 0.0).float()
                             v_acc = float((v_preds == y_va_col).float().mean().item())
                         hist["val_loss"].append(v_loss)
                         hist["val_acc"].append(v_acc)
                 self.histories.append(hist)
         else:
             assert self.shared_model is not None
-            y_tr_all = torch.tensor(Y_tr_bits, dtype=torch.float32)
-            loader = DataLoader(
-                TensorDataset(X_tr_t, y_tr_all),
-                batch_size=batch_size,
-                shuffle=True,
-            )
             optimizer = torch.optim.Adam(self.shared_model.parameters(), lr=lr)
             hist = {
                 "train_loss": [],
@@ -235,38 +234,36 @@ class MLPECOCEnsemble:
                 "val_loss": [],
                 "val_acc": [],
             }
-            if has_val:
-                y_va_all = torch.tensor(Y_va_bits, dtype=torch.float32, device=self.device)
             for _ in range(epochs):
                 self.shared_model.train()
+                perm = torch.randperm(n_train, device=self.device)
                 running_loss = 0.0
                 correct = 0
                 total_bits = 0
-                total_samples = 0
-                for xb, yb in loader:
-                    xb = xb.to(self.device)
-                    yb = yb.to(self.device)
-                    optimizer.zero_grad()
+                for start in range(0, n_train, batch_size):
+                    idx = perm[start : start + batch_size]
+                    xb = X_tr_t[idx]
+                    yb = Y_tr_bits[idx]
+                    optimizer.zero_grad(set_to_none=True)
                     logits = self.shared_model(xb)
                     loss = criterion(logits, yb)
                     loss.backward()
                     optimizer.step()
                     bs = xb.size(0)
                     running_loss += float(loss.item()) * bs
-                    preds = (torch.sigmoid(logits) >= 0.5).float()
+                    preds = (logits.detach() >= 0.0).float()
                     correct += int((preds == yb).sum().item())
                     total_bits += yb.numel()
-                    total_samples += bs
-                hist["train_loss"].append(running_loss / max(total_samples, 1))
+                hist["train_loss"].append(running_loss / max(n_train, 1))
                 hist["train_acc"].append(correct / max(total_bits, 1))
 
                 if has_val:
                     self.shared_model.eval()
                     with torch.no_grad():
                         v_logits = self.shared_model(X_va_t)
-                        v_loss = float(criterion(v_logits, y_va_all).item())
-                        v_preds = (torch.sigmoid(v_logits) >= 0.5).float()
-                        v_acc = float((v_preds == y_va_all).float().mean().item())
+                        v_loss = float(criterion(v_logits, Y_va_bits).item())
+                        v_preds = (v_logits >= 0.0).float()
+                        v_acc = float((v_preds == Y_va_bits).float().mean().item())
                     hist["val_loss"].append(v_loss)
                     hist["val_acc"].append(v_acc)
             self.histories.append(hist)

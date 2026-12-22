@@ -37,6 +37,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--batch-size", type=int, default=None)
     parser.add_argument("--lr", type=float, default=None)
     parser.add_argument("--cv-folds", type=int, default=None, help="1 for 80/20 holdout, 5 for CV")
+    parser.add_argument("--device", type=str, default=None, help="e.g. cuda:0, cuda:1, cpu, auto")
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--output-dir", type=str, default=None)
     parser.add_argument("--no-save-model", action="store_true")
@@ -74,6 +75,8 @@ def main() -> None:
         cfg.setdefault("training", {})["lr"] = args.lr
     if args.cv_folds is not None:
         cfg.setdefault("training", {})["cv_folds"] = args.cv_folds
+    if args.device is not None:
+        cfg.setdefault("training", {})["device"] = args.device
     if args.output_dir is not None:
         cfg.setdefault("output", {})["dir"] = args.output_dir
     if args.no_save_model:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ProcessPoolExecutor, as_completed
 import logging
 import re
 from pathlib import Path
@@ -228,6 +229,24 @@ def discover_audio_tracks(
     return records
 
 
+def _extract_one(args: tuple[str, str, dict[str, Any], dict[str, Any]]) -> tuple[dict[str, Any] | None, dict[str, str] | None]:
+    fp_str, root_str, meta, kwargs = args
+    try:
+        feats = extract_track_features(fp_str, **kwargs)
+        rel_path = str(Path(fp_str).relative_to(root_str))
+        rec = {
+            "path": rel_path,
+            "mfcc": [float(v) for v in feats["mfcc"]],
+            "chroma": [float(v) for v in feats["chroma"]],
+            "mel": [float(v) for v in feats["mel"]],
+            "duration_sec": feats["duration_sec"],
+            **meta,
+        }
+        return rec, None
+    except Exception as exc:  # noqa: BLE001
+        return None, {"path": fp_str, "error": str(exc)}
+
+
 def build_feature_json(
     data_dir: str | Path,
     output_json: str | Path,
@@ -241,6 +260,7 @@ def build_feature_json(
     mel_db: bool = True,
     mel_db_ref: str | float = "max",
     max_tracks: int | None = None,
+    num_workers: int = 1,
 ) -> dict[str, Any]:
     """Extract features for an entire dataset directory and cache them to JSON."""
     tracks = discover_audio_tracks(data_dir, dataset=dataset)
@@ -250,35 +270,44 @@ def build_feature_json(
         raise RuntimeError(f"No labeled audio tracks found under {data_dir} (dataset={dataset})")
 
     root = Path(data_dir)
+    kwargs = {
+        "sr": sr,
+        "hop_length": hop_length,
+        "n_mfcc": n_mfcc,
+        "n_mels": n_mels,
+        "n_chroma": n_chroma,
+        "chroma_method": chroma_method,
+        "mel_db": mel_db,
+        "mel_db_ref": mel_db_ref,
+    }
+    tasks = [(str(fp), str(root), meta, kwargs) for fp, meta in tracks]
+
     records: list[dict[str, Any]] = []
     skipped: list[dict[str, str]] = []
 
-    for fp, meta in tqdm(tracks, desc=f"Extracting {dataset.upper()} features"):
-        try:
-            feats = extract_track_features(
-                fp,
-                sr=sr,
-                hop_length=hop_length,
-                n_mfcc=n_mfcc,
-                n_mels=n_mels,
-                n_chroma=n_chroma,
-                chroma_method=chroma_method,
-                mel_db=mel_db,
-                mel_db_ref=mel_db_ref,
-            )
-            rel_path = str(fp.relative_to(root))
-            rec = {
-                "path": rel_path,
-                "mfcc": [float(v) for v in feats["mfcc"]],
-                "chroma": [float(v) for v in feats["chroma"]],
-                "mel": [float(v) for v in feats["mel"]],
-                "duration_sec": feats["duration_sec"],
-                **meta,
-            }
-            records.append(rec)
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Failed to extract %s: %s", fp, exc)
-            skipped.append({"path": str(fp), "error": str(exc)})
+    if num_workers and num_workers > 1:
+        with ProcessPoolExecutor(max_workers=num_workers) as executor:
+            futures = [executor.submit(_extract_one, t) for t in tasks]
+            for fut in tqdm(
+                as_completed(futures),
+                total=len(futures),
+                desc=f"Extracting {dataset.upper()} features ({num_workers}w)",
+            ):
+                rec, err = fut.result()
+                if rec is not None:
+                    records.append(rec)
+                elif err is not None:
+                    logger.warning("Failed to extract %s: %s", err["path"], err["error"])
+                    skipped.append(err)
+        records.sort(key=lambda r: r["path"])
+    else:
+        for t in tqdm(tasks, desc=f"Extracting {dataset.upper()} features"):
+            rec, err = _extract_one(t)
+            if rec is not None:
+                records.append(rec)
+            elif err is not None:
+                logger.warning("Failed to extract %s: %s", err["path"], err["error"])
+                skipped.append(err)
 
     payload = {
         "metadata": {

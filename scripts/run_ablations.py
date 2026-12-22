@@ -17,6 +17,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", type=str, default="outputs/ablations")
     parser.add_argument("--cv-folds", type=int, default=None)
     parser.add_argument("--mode", type=str, default=None, choices=["independent", "shared"])
+    parser.add_argument("--device", type=str, default=None, help="e.g. cuda:0, cuda:1, cpu, auto")
     parser.add_argument("--only", type=str, default="all", choices=["all", "table6", "table7"])
     return parser.parse_args()
 
@@ -29,6 +30,8 @@ def main() -> None:
         cfg.setdefault("training", {})["cv_folds"] = args.cv_folds
     if args.mode is not None:
         cfg.setdefault("model", {})["mode"] = args.mode
+    if args.device is not None:
+        cfg.setdefault("training", {})["device"] = args.device
 
     if args.only in ("all", "table6"):
         print("Running Table 6 ablation (ECOC matrix x second-layer neurons)...")

@@ -27,6 +27,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--chroma-method", type=str, default=None, choices=["cqt", "stft"])
     parser.add_argument("--no-mel-db", action="store_true", help="Use raw linear Mel power.")
     parser.add_argument("--max-tracks", type=int, default=None, help="Optional limit for debugging.")
+    parser.add_argument("--num-workers", type=int, default=1, help="Parallel worker processes.")
     parser.add_argument(
         "--plot-dir",
         type=str,
@@ -64,6 +65,7 @@ def main() -> None:
         mel_db=mel_db,
         mel_db_ref=mel_db_ref,
         max_tracks=args.max_tracks,
+        num_workers=args.num_workers,
     )
     meta = payload["metadata"]
     print(
