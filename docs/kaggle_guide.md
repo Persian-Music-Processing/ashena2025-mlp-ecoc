@@ -1,60 +1,21 @@
-# Kaggle GPU Guide
+# Kaggle reproduction guide
 
-Because both benchmark datasets are hosted directly on Kaggle, running feature extraction, training, and ablations on a **Kaggle GPU notebook** avoids downloading ~36 GB of audio locally and accelerates MLP ensemble training dramatically.
+Open the [manual notebook](https://www.kaggle.com/code/amiraliaraghi/ashena-2025-nava-manual-retrain) in the owning Kaggle account or import the [repository copy](../notebooks/ashena2025_mlp_ecoc_kaggle.ipynb). Select **GPU T4 x2**, enable Internet for the pinned Git checkout and choose **Save Version → Save & Run All**.
 
----
+## Inputs
 
-## 1. Datasets to Attach
+- Attach the NAVA audio dataset `amiraliaraghi/nava-persian-music-dataset` for track-ID verification.
+- Attach the output of `amiraliaraghi/ashena-2025-mlp-ecoc-reproduction` containing both original JSON feature caches. Access to the private output is required. The notebook checks both file hashes before use. Raw audio alone cannot substitute for the caches in this notebook.
 
-Attach both datasets as inputs to your Kaggle notebook:
+The notebook repairs the 25 original NAVA labels in a temporary copy and compares all 1,785 numeric IDs with the mounted release. Single and double MP3 extensions are accepted. See the [dataset audit](datasets.md#nava-filename-issue-found-during-the-kaggle-run).
 
-1. **NAVA:** `amiraliaraghi/nava-persian-music-dataset` (~5.52 GiB, `1,785` MP3 files)
-2. **MICM:** `sabermalek/iranian-traditional-music` (~30.43 GB, `1,136` matched tracks via `Music/Dastgah/Class.txt` + `Label.txt`)
+## Protocol
 
----
+1. Fit the nine Table 6 configurations and seven Table 7 feature sets on the same NAVA fitting partition. Compare them on the 286 validation tracks. The 357 outer test tracks remain excluded from these comparisons.
+2. Evaluate the prespecified 63-bit independent ensemble on the NAVA holdout following Section 5.4.2. The network uses 165 and 32 hidden units, Adam at 0.001, batch size 32 and 20 epochs.
+3. Report track-level and artist-disjoint five-fold NAVA evaluations separately. Neither supplies the primary transfer checkpoint.
+4. Apply the frozen NAVA holdout checkpoint and its scaler once to all 1,136 MICM tracks. No MICM training, normalization fitting or model selection occurs. Section 6.5 motivates this interpretation.
 
-## 2. Running the Bundled Notebook
+## Outputs
 
-Open [`notebooks/ashena2025_mlp_ecoc_kaggle.ipynb`](../notebooks/ashena2025_mlp_ecoc_kaggle.ipynb) in Kaggle (or push it via the Kaggle CLI):
-
-- **Accelerator:** GPU T4 x2 (or P100)
-- **Internet:** Enabled (to clone `https://github.com/Persian-Music-Processing/ashena2025-mlp-ecoc.git` and install any missing packages)
-
-The notebook executes end-to-end:
-1. Auto-detects mounted NAVA and MICM paths under `/kaggle/input/`.
-2. Extracts `165`-dim features (MFCC 13 + Chroma CQT 24 + Mel dB 128) and caches them as JSON in `/kaggle/working/outputs/features/`.
-3. Generates sample feature plots (**Fig. 3, 4, 5**) for Shour, Mahoor, and Nava.
-4. Trains the primary Exhaustive 63-bit MLP-ECOC model with **5-fold stratified CV** (one prediction per available track) and logs **Table 5**, **Fig. 6** (confusion matrix), and **Fig. 7** (best/worst/average base classifier loss curves).
-5. Runs a single **80/20** holdout split + **shared-backbone** comparison (`34,781` params).
-6. Runs **Table 6** (ECOC matrix × hidden neurons) and **Table 7** (feature subset) ablations.
-7. Extracts & evaluates on **MICM** (producing **Table 8**, **Fig. 8** raw CM, **Fig. 9** row-normalized CM).
-8. Saves all metrics JSON/CSV, Markdown tables, PNG plots, and model checkpoints under `/kaggle/working/outputs/`.
-
----
-
-## 3. Running via Kaggle CLI (Automated)
-
-Ensure `~/.kaggle/kaggle.json` exists with permissions `600` (never commit this file!):
-
-```bash
-chmod 600 ~/.kaggle/kaggle.json
-
-# Push notebook with metadata (kernel-metadata.json)
-kaggle kernels push -p /path/to/kernel_dir
-
-# Check execution status
-kaggle kernels status amiraliaraghi/ashena2025-mlp-ecoc
-
-# Download all outputs once status == "complete"
-kaggle kernels output amiraliaraghi/ashena2025-mlp-ecoc -p outputs/kaggle_run
-```
-
-## Reuse the original audio and features
-
-The [NAVA labeling issue](datasets.md#nava-filename-issue-found-during-the-kaggle-run) needs no audio upload or file renaming. The notebook pins the code revision and reads double extensions correctly on fresh extraction. To save extraction time, attach the previous notebook output as an additional input, keep the original NAVA dataset attached and set `os.environ["NAVA_CACHE"]` to the mounted `nava_features.json` path before cell 3. The notebook writes a separate cache and compares all four-field numeric IDs with the mounted release, allowing either one or two MP3 suffixes. Only reuse features from the same audio release and extraction configuration.
-
-The grouped experiment is optional. Run it from the project directory using the corrected cache.
-
-```bash
-python scripts/train.py --features-json outputs/features/corrected.json --cv-folds 5 --group-by-artist --output-dir outputs/artist_cv5
-```
+Retrieve `outputs/summary.csv` and `outputs/run.json` from the completed version. The two validation tables, individual classification reports, confusion matrices and NAVA checkpoints are under `outputs/`. For historical comparisons and the CPU reference run, see the [experiment audit](../results/README.md).

@@ -60,9 +60,9 @@ Key design choices (defaults in [`configs/default.yaml`](configs/default.yaml)):
 | NAVA corrected, CPU, 80/20 holdout | 87.11% | 0.8738 |
 | NAVA corrected, CPU, five-fold track CV | 88.85% | 0.8885 |
 | NAVA corrected, CPU, five-fold artist-disjoint CV | 29.30% | 0.2838 |
-| MICM trained within dataset, Kaggle, five-fold CV | 85.30% | 0.8334 |
+| [MICM external test, frozen NAVA holdout model, CPU](results/corrected/micm_holdout_transfer/eval_metrics.json) | 28.87% | 0.2693 |
 
-In the corrected track-level CPU evaluation, 1,778 of 1,785 test tracks shared an artist ID with a fitting track. Use `--group-by-artist --cv-folds 5` to evaluate unseen artist IDs. The paper reports 95% on MICM (Table 8). Its transfer protocol is ambiguous.
+In the corrected track-level CPU evaluation, 1,778 of 1,785 test tracks shared an artist ID with a fitting track. Use `--group-by-artist --cv-folds 5` to evaluate unseen artist IDs. The paper reports 95% on MICM (Table 8). Section 6.5 describes a NAVA-optimized model without MICM-specific tuning. We freeze the weights and scaler and use MICM only for external testing. The paper does not explicitly describe weight reuse.
 
 ---
 
@@ -163,7 +163,7 @@ python3 scripts/run_ablations.py \
 
 ### 6. Run on Kaggle GPU
 
-Upload or push [`notebooks/ashena2025_mlp_ecoc_kaggle.ipynb`](notebooks/ashena2025_mlp_ecoc_kaggle.ipynb) with GPU enabled and attach the NAVA and MICM datasets. Full instructions are in [`docs/kaggle_guide.md`](docs/kaggle_guide.md).
+Upload or push [`notebooks/ashena2025_mlp_ecoc_kaggle.ipynb`](notebooks/ashena2025_mlp_ecoc_kaggle.ipynb) with GPU enabled, the NAVA dataset and the original feature-cache notebook output attached. Full instructions are in [`docs/kaggle_guide.md`](docs/kaggle_guide.md).
 
 ---
 

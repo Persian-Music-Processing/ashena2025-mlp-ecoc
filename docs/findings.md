@@ -29,10 +29,13 @@ We recovered labels from the second numeric field and verified that all feature 
 | [NAVA, 80/20 holdout](../results/corrected/nava_holdout/metrics.json) | 311 / 357 | 87.11% | 0.8738 |
 | [NAVA, five folds by track](../results/corrected/nava_cv5/metrics.json) | 1,586 / 1,785 | 88.85% | 0.8885 |
 | [NAVA, five folds by artist ID](../results/corrected/artist_cv5/metrics.json) | 523 / 1,785 | 29.30% | 0.2838 |
+| [MICM external test, frozen NAVA holdout model](../results/corrected/micm_holdout_transfer/eval_metrics.json) | 328 / 1,136 | 28.87% | 0.2693 |
 | [MICM, five folds within MICM](../results/kaggle/micm_cv5_independent/metrics.json) | 969 / 1,136 | 85.30% | 0.8334 |
 | [NAVA first-fold checkpoint applied to MICM](../results/corrected/micm_transfer/eval_metrics.json) | 299 / 1,136 | 26.32% | 0.2523 |
 
-The within-MICM result comes from the original Kaggle run. The remaining rows come from local CPU runs with corrected NAVA labels. The NAVA parsing error did not affect MICM labels.
+**Primary external test.** Section 6.5 describes the NAVA-optimized model without dataset-specific tuning. We operationalize this as a single pass over MICM with the NAVA 80/20 model, its fitted scaler and its fixed Euclidean decoder. The paper does not explicitly specify weight reuse. The CPU model classified 328 of 1,136 tracks correctly, 66.13 percentage points below the published 95%. The majority-class baseline is 39.08%. This comparison cannot determine the authors' exact procedure.
+
+The within-MICM result comes from the original Kaggle run. That run and transfer from the first CV fold are historical comparisons excluded from the current notebook. The remaining rows come from local CPU runs with corrected NAVA labels. The NAVA parsing error did not affect MICM labels.
 
 ### Separating training errors from scoring errors
 

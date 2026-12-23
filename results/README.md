@@ -43,6 +43,7 @@ These CPU runs regenerated the stratified partitions from corrected labels. Chan
 | [NAVA 80/20](corrected/nava_holdout/metrics.json) | 311/357 | 87.11% | 0.8738 |
 | [NAVA five-fold, pooled](corrected/nava_cv5/metrics.json) | 1,586/1,785 | 88.85% | 0.8885 |
 | [NAVA five-fold by artist ID, pooled](corrected/artist_cv5/metrics.json) | 523/1,785 | 29.30% | 0.2838 |
+| [MICM external test, frozen NAVA holdout model](corrected/micm_holdout_transfer/eval_metrics.json) | 328 / 1,136 | 28.87% | 0.2693 |
 | [NAVA first fold to MICM, no fine-tuning](corrected/micm_transfer/eval_metrics.json) | 299/1,136 | 26.32% | 0.2523 |
 
 ### How well does the model generalize?
@@ -54,6 +55,8 @@ The 59.55-point gap suggests limited generalization to unseen artist IDs. Differ
 | Random track split | Artist-disjoint split |
 |---|---|
 | ![Corrected track CV counts](corrected/nava_cv5/confusion_matrix_raw.png) | ![Artist CV counts](corrected/artist_cv5/confusion_matrix_raw.png) |
+
+The current notebook uses MICM only once, with the frozen NAVA holdout checkpoint (28.87% locally). Both comparisons below are historical and excluded from that protocol.
 
 On MICM, training and evaluating within MICM reached 85.30% on Kaggle. Direct transfer of the corrected NAVA first-fold CPU model reached 26.32%, below the 39.08% majority-class baseline (444 Shour tracks). Section 6.5 reports 95% using the NAVA-optimized model without dataset-specific tuning. It does not specify enough detail to resolve whether weights were refitted. Keep transfer and within-dataset training separate.
 
@@ -92,5 +95,7 @@ python scripts/compare_nava_labels.py outputs/features/nava_features.json output
 python scripts/train.py --features-json outputs/features/corrected.json --device cpu --cv-folds 1 --output-dir outputs/corrected_cv1
 python scripts/train.py --features-json outputs/features/corrected.json --device cpu --cv-folds 5 --output-dir outputs/corrected_cv5
 python scripts/train.py --features-json outputs/features/corrected.json --device cpu --cv-folds 5 --group-by-artist --output-dir outputs/artist_cv5
+python scripts/evaluate.py --checkpoint outputs/corrected_cv1/model.pt --features-json outputs/features/micm_features.json --device cpu --output-dir outputs/micm_holdout_transfer
+# Optional historical comparison only
 python scripts/evaluate.py --checkpoint outputs/corrected_cv5/model.pt --features-json outputs/features/micm_features.json --device cpu --output-dir outputs/corrected_transfer
 ```
