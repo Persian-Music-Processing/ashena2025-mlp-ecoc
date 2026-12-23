@@ -16,7 +16,7 @@ An **independent, open-source PyTorch reproduction** of:
 
 ## Documentation Index
 
-- **[گزارش علمی فارسی و تحلیل خطاها](docs/findings-fa.md)** · **[Experiment audit and raw metrics](results/README.md)**
+- **[Scientific findings and error analysis](docs/findings.md)** · **[Experiment audit and raw metrics](results/README.md)**
 
 - **[Paper Summary (`docs/paper_summary.md`)](docs/paper_summary.md)** — Complete structured summary of Sections 1–8 and full transcriptions of Tables 1–9.
 - **[Methodology (`docs/methodology.md`)](docs/methodology.md)** — Radif/Dastgah background, 24-bin microtonal chroma, Exhaustive & BCH ECOC matrices, MLP architecture, exact parameter counts, loss/optimizer, and decoding strategies.
