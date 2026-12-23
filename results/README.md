@@ -1,6 +1,6 @@
 # NAVA and MICM experiment audit
 
-**Kaggle update.** [Versions 17 and 18](kaggle-corrected/README.md) reproduced the same 26 output files. The corrected GPU holdout scored 86.83% on NAVA and 27.64% on MICM using the same frozen model. The local CPU analysis below is a separate run.
+**Scope.** See the [final Kaggle results](kaggle-corrected/README.md) for the GPU evaluation. The analysis below covers the local CPU experiments and historical comparisons.
 
 The 63-bit ensemble falls short of the **96.32%** NAVA accuracy in [Ashena & Ghaderi (2025), Table 6](https://doi.org/10.1080/09298215.2025.2598209). With corrected labels, the local model classified **1,586 of 1,785** tracks correctly in stratified cross-validation. When the evaluation required unseen artist IDs, it classified **523 of 1,785** correctly. These experiments answer different questions.
 

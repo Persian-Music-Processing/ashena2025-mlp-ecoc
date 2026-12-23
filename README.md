@@ -51,20 +51,18 @@ Key design choices (defaults in [`configs/default.yaml`](configs/default.yaml)):
 
 ---
 
-## Reported Paper Results vs. Reproduction
+## Kaggle results
 
-[Corrected Kaggle runs 17 and 18](results/kaggle-corrected/README.md) produced identical outputs. The primary NAVA holdout reached **86.83%** and the frozen model scored **27.64%** on MICM. The CPU benchmarks below use a separate execution.
+The primary NAVA holdout reached **86.83%** accuracy. The same frozen model reached **27.64%** on MICM without any MICM training or tuning. The paper reports 96.32% and 95%, respectively. Its exact data partitions and weight reuse procedure are unspecified.
 
-**The reported 96.32% NAVA accuracy was not reproduced.** The original Kaggle reader mislabeled 25 tracks with repeated file extensions. The [audit](results/README.md) separates the original runs, a paired training-label check and full retraining. The [fix](docs/datasets.md#nava-filename-issue-found-during-the-kaggle-run) works on the existing dataset without renaming or re-uploading audio.
+| Evaluation | Correct | Accuracy | Macro F1 |
+|---|---:|---:|---:|
+| NAVA, 80/20 holdout | 310 / 357 | 86.83% | 0.8713 |
+| NAVA, five-fold by track | 1,591 / 1,785 | 89.13% | 0.8913 |
+| NAVA, five-fold by artist ID | 515 / 1,785 | 28.85% | 0.2836 |
+| MICM, external test | 314 / 1,136 | 27.64% | 0.2671 |
 
-| Experiment | Accuracy | Macro F1 |
-|---|---:|---:|
-| NAVA corrected, CPU, 80/20 holdout | 87.11% | 0.8738 |
-| NAVA corrected, CPU, five-fold track CV | 88.85% | 0.8885 |
-| NAVA corrected, CPU, five-fold artist-disjoint CV | 29.30% | 0.2838 |
-| [MICM external test, frozen NAVA holdout model, CPU](results/corrected/micm_holdout_transfer/eval_metrics.json) | 28.87% | 0.2693 |
-
-In the corrected track-level CPU evaluation, 1,778 of 1,785 test tracks shared an artist ID with a fitting track. Use `--group-by-artist --cv-folds 5` to evaluate unseen artist IDs. The paper reports 95% on MICM (Table 8). Section 6.5 describes a NAVA-optimized model without MICM-specific tuning. We freeze the weights and scaler and use MICM only for external testing. The paper does not explicitly describe weight reuse.
+The artist-grouped result is exploratory. Test folds ranged from 1 to 684 tracks, so the table reports pooled accuracy. See the [Kaggle report](results/kaggle-corrected/README.md) and [machine-readable summary](results/kaggle-corrected/summary.csv). The [local CPU experiments and original label audit](results/README.md) document the effect of correcting 25 NAVA labels.
 
 ---
 
@@ -165,7 +163,7 @@ python3 scripts/run_ablations.py \
 
 ### 6. Run on Kaggle GPU
 
-Upload or push [`notebooks/ashena2025_mlp_ecoc_kaggle.ipynb`](notebooks/ashena2025_mlp_ecoc_kaggle.ipynb) with GPU enabled, the NAVA dataset and the original feature-cache notebook output attached. Full instructions are in [`docs/kaggle_guide.md`](docs/kaggle_guide.md).
+The Kaggle notebook includes the training code and runs with Internet disabled. Upload or push [`notebooks/ashena2025_mlp_ecoc_kaggle.ipynb`](notebooks/ashena2025_mlp_ecoc_kaggle.ipynb) with GPU enabled, the NAVA dataset and the original feature-cache notebook output attached. Full instructions are in [`docs/kaggle_guide.md`](docs/kaggle_guide.md).
 
 ---
 

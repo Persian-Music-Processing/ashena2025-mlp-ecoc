@@ -1,6 +1,6 @@
 # Dastgah classification on NAVA and MICM
 
-**Kaggle update.** [Versions 17 and 18](../results/kaggle-corrected/README.md) reproduced the same 26 output files. The corrected GPU holdout scored 86.83% on NAVA and 27.64% on MICM using the same frozen model. The local CPU analysis below is a separate run.
+**Scope.** See the [final Kaggle results](../results/kaggle-corrected/README.md) for the GPU evaluation. The analysis below covers the local CPU experiments and historical comparisons.
 
 [Experiment records and reproduction commands](../results/README.md) · [Dataset documentation](datasets.md) · [Implementation choices](reproduction_notes.md)
 
