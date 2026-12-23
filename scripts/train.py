@@ -6,6 +6,8 @@ from __future__ import annotations
 import argparse
 import json
 
+import numpy as np
+
 from mlp_ecoc.features import load_feature_json
 from mlp_ecoc.training import train_and_evaluate
 from mlp_ecoc.utils import load_yaml
@@ -37,6 +39,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--batch-size", type=int, default=None)
     parser.add_argument("--lr", type=float, default=None)
     parser.add_argument("--cv-folds", type=int, default=None, help="1 for 80/20 holdout, 5 for CV")
+    parser.add_argument("--group-by-artist", action="store_true", help="NAVA artist-disjoint CV")
     parser.add_argument("--device", type=str, default=None, help="e.g. cuda:0, cuda:1, cpu, auto")
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--output-dir", type=str, default=None)
@@ -85,10 +88,15 @@ def main() -> None:
         cfg.setdefault("output", {})["save_plots"] = False
 
     subset = cfg.get("features", {}).get("subset", ["mfcc", "chroma", "mel"])
-    X, y, _, slices = load_feature_json(args.features_json, feature_subset=subset)
+    X, y, meta, slices = load_feature_json(args.features_json, feature_subset=subset)
+    artists = None
+    if args.group_by_artist:
+        if any(row.get("artist_id") is None for row in meta):
+            raise ValueError("Artist CV requires an artist_id on every track")
+        artists = np.array([row["artist_id"] for row in meta])
     out_dir = cfg.get("output", {}).get("dir", "outputs/default")
 
-    results = train_and_evaluate(X, y, slices, cfg, output_dir=out_dir)
+    results = train_and_evaluate(X, y, slices, cfg, output_dir=out_dir, artist_ids=artists)
     summary = {
         "split_mode": results["split_mode"],
         "accuracy_pct": results["accuracy_pct"],

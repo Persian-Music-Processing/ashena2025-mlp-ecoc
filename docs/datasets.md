@@ -35,6 +35,19 @@ All models, JSON feature caches, tables, and confusion matrices in this reposito
   - `instrument_id`: `0=Tar`, `1=Kamancheh`, `2=Santur`, `3=Setar`, `4=Ney`
   - `dastgah_id`: `0=Shour`, `1=Segah`, `2=Mahoor`, `3=Homayoun`, `4=Rast-Panjgah`, `5=Nava`, `6=Chahargah`
 
+### NAVA filename issue found during the Kaggle run
+
+The dataset contains **25 tracks ending in `.mp3.mp3`**. The original reader stripped one suffix, missed the numeric pattern and inferred Nava from the dataset directory. This changed 20 Homayoun and 5 Rast-Panjgah labels to Nava before splitting. In the original seed-42 holdout, **19 were used for fitting, 3 for validation and 3 for testing**. All three affected test tracks were Homayoun. All five CV training partitions were affected too.
+
+Use the numeric IDs even with the repeated extension. The corrected cache matches the class counts below. Loading an old NAVA cache with contradictory numeric labels now raises an error. To preserve the original and reuse the unchanged feature vectors, run
+
+```bash
+python scripts/relabel_nava.py outputs/features/nava_features.json outputs/features/corrected.json
+python scripts/train.py --features-json outputs/features/corrected.json --cv-folds 5 --output-dir outputs/corrected_cv5
+```
+
+Use a fresh output directory for every experiment. The repair writes a new file and refuses to overwrite an existing cache. Refit models after correcting labels, including the NAVA model used for transfer to MICM.
+
 ### Table 2 — Tracks & Duration per Dastgah (Paper vs. Verified Kaggle)
 
 | Dastgah | Paper Files | Paper Duration (h) | Verified Kaggle Files |
@@ -94,5 +107,7 @@ All models, JSON feature caches, tables, and confusion matrices in this reposito
 | Nava | 95 | 95 |
 | Chahargah | 106 | 106 |
 | **Total** | **1,136** | **1,137** *(+1 Shour)* |
+
+The Kaggle run produced 1,136 unique audio records with the Table 8 distribution, including 444 Shour tracks. The cache contains IDs 1 through 1,137 except 1,080. Zero extraction failures refers to discovered audio files only.
 
 Notice that MICM is strongly **imbalanced** (Shour accounts for ~39% of tracks vs. ~6.5% for Segah), which is why Figure 9 reports a **row-wise normalized confusion matrix** (recall per class).

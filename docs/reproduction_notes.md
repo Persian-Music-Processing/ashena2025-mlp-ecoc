@@ -56,9 +56,10 @@ This document transparently records what was ambiguous, what we chose as our def
 
 ## 5. Evaluation Split vs. Full-Dataset Support (`1,786` vs. `~358`)
 
-- **What the paper says:** Section 5.4.2 states an `80%` train / `20%` test split (with `20%` of train used for validation). However, **Table 5** reports total support = **`1,786`** (the entire NAVA dataset), and **Figure 6**'s confusion matrix sums to `1,786` with diagonal sum `259+243+259+245+214+238+262 = 1,720` (`1720 / 1786 = 96.30%`, matching the reported `96.32%`).
-- **Evidence & analysis:** Evaluating a single 80/20 split yields ~357 test tracks, not 1,786. Full-dataset support `1,786` occurs either from **5-fold stratified cross-validation** (accumulating out-of-fold predictions where every fold is 80/20) or from evaluating on the full dataset (which would introduce leakage).
-- **Our choice (default):** **`cv_folds: 5` (5-fold stratified cross-validation)**, which is **100% leak-free** while producing out-of-fold classification reports and confusion matrices spanning all `1,785` NAVA tracks (directly comparable to Table 5 & Fig. 6).
+- **What the paper says:** Section 5.4.2 states an `80%` train / `20%` test split (with `20%` of train used for validation). However, **Table 5** reports total support = **`1,786`** (the entire NAVA dataset), and **Figure 6**'s confusion matrix sums to `1,786` with diagonal sum `259+243+259+245+214+238+262 = 1,720` (`1720 / 1786 = 96.30%`, close to the reported `96.32%`).
+- **Interpretation** — A single 20% test set cannot account for the full support. The paper does not specify how predictions for all tracks were obtained. Neither pooling out-of-fold predictions nor evaluation on training data can be inferred from support alone.
+- **Default protocol** — Five stratified folds give one held-out prediction per track. Fit the scaler on the fitting partition of each fold. This controls feature scaling across splits but allows the same artist ID to appear in multiple partitions. Use `--group-by-artist --cv-folds 5` on NAVA to keep artist IDs disjoint in both the outer and inner splits. Unequal artist catalog sizes make the inner 20% target approximate.
+- **Saved model** — CV metrics pool all five test folds. The checkpoint, normalizer and training curves represent only the first fold. Use the pooled metrics for evaluation, and treat any transfer from that checkpoint as a separate experiment.
 - **Override flag:** `--cv-folds 1` for a single stratified 80/20 holdout split (with inner 20% validation split) matching Section 5.4.2 literally.
 
 ---
@@ -87,6 +88,6 @@ This document transparently records what was ambiguous, what we chose as our def
 ## Minor Literature-Table Discrepancies Noted
 
 For completeness, a few minor internal rounding/transcription differences exist in the paper's text vs. tables:
-- **Table 5** prints `accuracy: 0.97` (rounded to 2 decimals), whereas text/Table 6/Fig. 6 diagonal give **`96.32%`**.
+- **Table 5** prints `accuracy: 0.97` (rounded to 2 decimals), whereas the text and Table 6 report **`96.32%`** and the diagonal of Figure 6 yields **`96.30%`**.
 - **Table 1** lists `Geravanchizadeh et al. (2022)` as `92%`, while Section 3 prose and Table 9 report `74%`.
-- **Section 3** cites MICM as `3,311` samples (from Malekzadeh et al., 2019), while **Table 8** evaluates `1,136` tracks — verified to match `Music/Dastgah/Label.txt` (`1,137` tracks) on Kaggle.
+- **Section 3** cites MICM as `3,311` samples (from Malekzadeh et al., 2019), while **Table 8** evaluates `1,136` tracks — the run matched 1,136 audio IDs, one fewer than the documented label list.

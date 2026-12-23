@@ -8,7 +8,7 @@ import torch
 
 from mlp_ecoc.ecoc import build_code_matrix
 from mlp_ecoc.models import BinaryMLP, MLPECOCEnsemble, SharedMLP, count_parameters
-from mlp_ecoc.training import train_and_evaluate
+from mlp_ecoc.training import artist_splits, train_and_evaluate
 from mlp_ecoc.utils import set_seed
 
 
@@ -40,6 +40,24 @@ def test_exact_parameter_counts():
     assert p_s.shape == (4, 63)
     assert torch.all((p_b >= 0.0) & (p_b <= 1.0))
     assert torch.all((p_s >= 0.0) & (p_s <= 1.0))
+
+
+def test_artist_splits_keep_all_three_partitions_disjoint():
+    X, y, slices = _synthetic_dataset(n_per_class=15)
+    artists = np.tile(np.arange(15), 7)
+    seen = []
+    for train, val, test in artist_splits(y, artists, 5, 42):
+        a, b, c = (set(artists[idx]) for idx in (train, val, test))
+        assert a.isdisjoint(b) and a.isdisjoint(c) and b.isdisjoint(c)
+        assert sorted(np.concatenate([train, val, test])) == list(range(len(y)))
+        seen.extend(test)
+    assert sorted(seen) == list(range(len(y)))
+    cfg = {"model": {"mode": "shared"}, "training": {"cv_folds": 5, "epochs": 1}}
+    result = train_and_evaluate(X, y, slices, cfg, artist_ids=artists)
+    assert result["split_mode"] == "artist_grouped_cv_5fold"
+    assert sum(f["test"] for f in result["fold_sizes"]) == len(y)
+    with pytest.raises(ValueError, match="Artist CV"):
+        train_and_evaluate(X, y, slices, {}, artist_ids=artists)
 
 
 @pytest.mark.parametrize("mode,matrix_type,bits", [("independent", "bch", 7), ("shared", "exhaustive", 63)])

@@ -1,0 +1,45 @@
+{
+  "holdout": {
+    "train": 19,
+    "val": 3,
+    "test": 3
+  },
+  "folds": [
+    {
+      "train": 20,
+      "val": 2,
+      "test": 3
+    },
+    {
+      "train": 13,
+      "val": 3,
+      "test": 9
+    },
+    {
+      "train": 18,
+      "val": 4,
+      "test": 3
+    },
+    {
+      "train": 15,
+      "val": 3,
+      "test": 7
+    },
+    {
+      "train": 17,
+      "val": 5,
+      "test": 3
+    }
+  ],
+  "n_test": 357,
+  "original_training": {
+    "correct_vs_original": 321,
+    "correct_vs_corrected": 318
+  },
+  "corrected_training": {
+    "correct_vs_original": 321,
+    "correct_vs_corrected": 324
+  },
+  "gained": 6,
+  "lost": 0
+}

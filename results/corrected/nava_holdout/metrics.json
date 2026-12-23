@@ -1,0 +1,155 @@
+{
+  "accuracy": 0.8711484593837535,
+  "accuracy_pct": 87.11,
+  "macro_f1": 0.8737534537730404,
+  "weighted_f1": 0.8708791452184512,
+  "n_samples": 357,
+  "classification_report": {
+    "Shour": {
+      "precision": 0.8035714285714286,
+      "recall": 0.8035714285714286,
+      "f1-score": 0.8035714285714286,
+      "support": 56.0
+    },
+    "Segah": {
+      "precision": 0.8936170212765957,
+      "recall": 0.84,
+      "f1-score": 0.865979381443299,
+      "support": 50.0
+    },
+    "Mahoor": {
+      "precision": 0.8888888888888888,
+      "recall": 0.8888888888888888,
+      "f1-score": 0.8888888888888888,
+      "support": 54.0
+    },
+    "Homayoun": {
+      "precision": 0.8571428571428571,
+      "recall": 0.8235294117647058,
+      "f1-score": 0.84,
+      "support": 51.0
+    },
+    "Rast-Panjgah": {
+      "precision": 0.9534883720930233,
+      "recall": 0.9534883720930233,
+      "f1-score": 0.9534883720930233,
+      "support": 43.0
+    },
+    "Nava": {
+      "precision": 0.8679245283018868,
+      "recall": 0.9387755102040817,
+      "f1-score": 0.9019607843137255,
+      "support": 49.0
+    },
+    "Chahargah": {
+      "precision": 0.8545454545454545,
+      "recall": 0.8703703703703703,
+      "f1-score": 0.8623853211009175,
+      "support": 54.0
+    },
+    "accuracy": 0.8711484593837535,
+    "macro avg": {
+      "precision": 0.8741683644028765,
+      "recall": 0.8740891402703569,
+      "f1-score": 0.8737534537730404,
+      "support": 357.0
+    },
+    "weighted avg": {
+      "precision": 0.8713414375640406,
+      "recall": 0.8711484593837535,
+      "f1-score": 0.8708791452184512,
+      "support": 357.0
+    }
+  },
+  "split_mode": "holdout_80_20",
+  "fold_accuracies_pct": [
+    87.11
+  ],
+  "ecoc": {
+    "n_classes": 7,
+    "n_bits": 63,
+    "min_hamming_dist": 32,
+    "max_hamming_dist": 32,
+    "mean_hamming_dist": 32.0,
+    "error_correction_capacity": 15,
+    "constant_columns": 0,
+    "unique_rows": 7
+  },
+  "model": {
+    "mode": "independent",
+    "input_dim": 165,
+    "hidden1": 165,
+    "hidden2": 32,
+    "dropout": 0.0,
+    "per_classifier_params": 32735,
+    "total_params": 2062305
+  },
+  "decoder": "euclidean",
+  "normalization": "standard",
+  "device": "cpu",
+  "confusion_matrix": [
+    [
+      45,
+      2,
+      2,
+      4,
+      0,
+      3,
+      0
+    ],
+    [
+      4,
+      42,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      0,
+      1,
+      48,
+      0,
+      1,
+      2,
+      2
+    ],
+    [
+      0,
+      2,
+      1,
+      42,
+      0,
+      1,
+      5
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      41,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      1,
+      0,
+      46,
+      0
+    ],
+    [
+      4,
+      0,
+      2,
+      1,
+      0,
+      0,
+      47
+    ]
+  ]
+}
