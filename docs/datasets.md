@@ -37,7 +37,7 @@ All models, JSON feature caches, tables, and confusion matrices in this reposito
 
 ### NAVA filename issue found during the Kaggle run
 
-The dataset contains **25 tracks ending in `.mp3.mp3`**. The original reader stripped one suffix, missed the numeric pattern and inferred Nava from the dataset directory. This changed 20 Homayoun and 5 Rast-Panjgah labels to Nava before splitting. In the original seed-42 holdout, **19 were used for fitting, 3 for validation and 3 for testing**. All three affected test tracks were Homayoun. All five CV training partitions were affected too.
+The original feature cache contains **25 tracks ending in `.mp3.mp3`**. The later mounted release lists those same IDs with a single extension. The notebook checks the complete four-field ID, rejects duplicates and requires exactly 1,785 matching IDs. For example, `0_3_03_0.mp3.mp3` and `0_3_03_0.mp3` refer to the same ID. The original reader stripped one suffix, missed the numeric pattern and inferred Nava from the dataset directory. This changed 20 Homayoun and 5 Rast-Panjgah labels to Nava before splitting. In the original seed-42 holdout, **19 were used for fitting, 3 for validation and 3 for testing**. All three affected test tracks were Homayoun. All five CV training partitions were affected too.
 
 Use the numeric IDs even with the repeated extension. The corrected cache matches the class counts below. Loading an old NAVA cache with contradictory numeric labels now raises an error. To preserve the original and reuse the unchanged feature vectors, run
 

@@ -16,6 +16,8 @@ An **independent, open-source PyTorch reproduction** of:
 
 ## Documentation Index
 
+- **[گزارش علمی فارسی و تحلیل خطاها](docs/findings-fa.md)** · **[Experiment audit and raw metrics](results/README.md)**
+
 - **[Paper Summary (`docs/paper_summary.md`)](docs/paper_summary.md)** — Complete structured summary of Sections 1–8 and full transcriptions of Tables 1–9.
 - **[Methodology (`docs/methodology.md`)](docs/methodology.md)** — Radif/Dastgah background, 24-bin microtonal chroma, Exhaustive & BCH ECOC matrices, MLP architecture, exact parameter counts, loss/optimizer, and decoding strategies.
 - **[Datasets (`docs/datasets.md`)](docs/datasets.md)** — NAVA and MICM statistics, Kaggle sources, verified file layouts, and exact class-index mappings (including the critical NAVA vs. MICM label ordering difference).

@@ -4,7 +4,9 @@ The 63-bit ensemble falls short of the **96.32%** NAVA accuracy in [Ashena & Gha
 
 ## What changed in the data
 
-The same 1,785 NAVA audio files and the same cached features were used throughout. No track was renamed, removed or re-uploaded. In the original Kaggle cache, 25 numeric filenames ended in `.mp3.mp3`. Removing just the last suffix broke the numeric parser. A fallback then found “nava” in the dataset directory. This assigned class 5 to **20 Homayoun** and **5 Rast-Panjgah** tracks, all from artist ID 3. The issue affected NAVA and downstream transfer, with no change to MICM's own labels.
+[گزارش فارسی](../docs/findings-fa.md)
+
+All corrected runs reuse the original 1,785 cached feature vectors. The audit required no audio edits or uploads. The later Kaggle file listing has a single extension for 25 previously double-suffixed files. All 1,785 numeric track IDs match one-to-one after suffix normalization. ID matching does not verify byte-level audio identity. In the original Kaggle cache, 25 numeric filenames ended in `.mp3.mp3`. Removing just the last suffix broke the numeric parser. A fallback then found “nava” in the dataset directory. This assigned class 5 to **20 Homayoun** and **5 Rast-Panjgah** tracks, all from artist ID 3. The issue affected NAVA and downstream transfer, with no change to MICM's own labels.
 
 | Class | Original cache | Corrected | Paper Table 2 |
 |---|---:|---:|---:|

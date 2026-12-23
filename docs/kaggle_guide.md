@@ -51,7 +51,7 @@ kaggle kernels output amiraliaraghi/ashena2025-mlp-ecoc -p outputs/kaggle_run
 
 ## Reuse the original audio and features
 
-The [NAVA labeling issue](datasets.md#nava-filename-issue-found-during-the-kaggle-run) needs no audio upload or file renaming. The notebook pins the code revision and reads double extensions correctly on fresh extraction. To save extraction time, attach the previous notebook output as an additional input, keep the original NAVA dataset attached and set `os.environ["NAVA_CACHE"]` to the mounted `nava_features.json` path before cell 3. The notebook writes a separate cache and compares all filenames with the mounted release. Only reuse features from the same audio release and extraction configuration.
+The [NAVA labeling issue](datasets.md#nava-filename-issue-found-during-the-kaggle-run) needs no audio upload or file renaming. The notebook pins the code revision and reads double extensions correctly on fresh extraction. To save extraction time, attach the previous notebook output as an additional input, keep the original NAVA dataset attached and set `os.environ["NAVA_CACHE"]` to the mounted `nava_features.json` path before cell 3. The notebook writes a separate cache and compares all four-field numeric IDs with the mounted release, allowing either one or two MP3 suffixes. Only reuse features from the same audio release and extraction configuration.
 
 The grouped experiment is optional. Run it from the project directory using the corrected cache.
 
