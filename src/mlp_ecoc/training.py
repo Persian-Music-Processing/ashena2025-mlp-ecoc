@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
-from sklearn.model_selection import StratifiedKFold, train_test_split
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold, train_test_split
 
 from .constants import CANONICAL_DASTGAHS
 from .ecoc import build_code_matrix, code_matrix_stats
@@ -80,6 +80,19 @@ def _save_report_csv(report_dict: dict[str, Any], out_path: Path) -> None:
     df.to_csv(out_path)
 
 
+def artist_splits(y: np.ndarray, artists: np.ndarray, folds: int, seed: int):
+    """Keep artist IDs disjoint across fit, validation and test (20% inner target)."""
+    if folds < 2 or len(artists) != len(y) or len(np.unique(artists)) < folds:
+        raise ValueError("Artist CV needs at least two folds and one artist per fold")
+    outer = StratifiedGroupKFold(n_splits=folds, shuffle=True, random_state=seed)
+    for i, (pool, test) in enumerate(outer.split(y, y, artists)):
+        if len(np.unique(artists[pool])) < 5:
+            raise ValueError("Need at least five training artists for inner validation")
+        inner = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed + i)
+        fit, val = next(inner.split(y[pool], y[pool], artists[pool]))
+        yield pool[fit], pool[val], test
+
+
 def train_and_evaluate(
     X: np.ndarray,
     y: np.ndarray,
@@ -87,6 +100,7 @@ def train_and_evaluate(
     config: dict[str, Any],
     output_dir: str | Path | None = None,
     class_names: list[str] | None = None,
+    artist_ids: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """Run training and evaluation using either holdout split (cv_folds=1) or stratified CV."""
     names = class_names or CANONICAL_DASTGAHS
@@ -130,6 +144,8 @@ def train_and_evaluate(
     if save_dir is not None:
         save_dir.mkdir(parents=True, exist_ok=True)
 
+    if artist_ids is not None and (cv_folds < 2 or val_size != 0.2):
+        raise ValueError("Artist CV requires multiple folds and val_size=0.2")
     if cv_folds <= 1:
         X_tr, X_va, X_te, y_tr, y_va, y_te = split_holdout(
             X, y, test_size=test_size, val_size=val_size, seed=seed
@@ -175,11 +191,20 @@ def train_and_evaluate(
         final_norm = None
         final_histories: list[dict[str, list[float]]] = []
 
-        for fold_idx, (tr_full_idx, te_idx) in enumerate(skf.split(X, y)):
+        if artist_ids is None:
+            splits = ((pool, None, test) for pool, test in skf.split(X, y))
+        else:
+            splits = artist_splits(y, artist_ids, cv_folds, seed)
+        fold_sizes = []
+        for fold_idx, (tr_full_idx, va_idx, te_idx) in enumerate(splits):
             set_seed(seed + fold_idx)
             X_tr_full, y_tr_full = X[tr_full_idx], y[tr_full_idx]
             X_te, y_te = X[te_idx], y[te_idx]
-            if val_size > 0.0:
+            if va_idx is not None:
+                X_tr, y_tr = X_tr_full, y_tr_full
+                X_va, y_va = X[va_idx], y[va_idx]
+                fold_sizes.append(dict(train=len(y_tr), val=len(y_va), test=len(y_te)))
+            elif val_size > 0.0:
                 X_tr, X_va, y_tr, y_va = train_test_split(
                     X_tr_full,
                     y_tr_full,
@@ -225,6 +250,9 @@ def train_and_evaluate(
 
         metrics, conf_mat = _compute_metrics(oof_true, oof_pred, names)
         metrics["split_mode"] = f"stratified_cv_{cv_folds}fold"
+        if artist_ids is not None:
+            metrics["split_mode"] = f"artist_grouped_cv_{cv_folds}fold"
+            metrics["fold_sizes"] = fold_sizes
         metrics["fold_accuracies_pct"] = fold_accs
         metrics["mean_fold_acc_pct"] = round(float(np.mean(fold_accs)), 2)
         metrics["std_fold_acc_pct"] = round(float(np.std(fold_accs)), 2)
