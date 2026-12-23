@@ -1,0 +1,19 @@
+PyTorch: 2.11.0+cu130 | CUDA: True | GPUs: 2 | CPUs: 4
+cuda:0 -> Tesla T4 (15.6 GB VRAM)
+cuda:1 -> Tesla T4 (15.6 GB VRAM)
+Saved 1785 records (skipped 0) -> /kaggle/working/outputs/features/nava_features.json
+Saved sample feature plots -> /kaggle/working/outputs/nava_sample_plots
+NAVA extraction finished in 19.22 min
+Both Table 6 & Table 7 ablations finished in 2702.3s
+Saved 1136 records (skipped 0) -> /kaggle/working/outputs/features/micm_features.json
+MICM extraction finished in 9.69 min
+=== SUMMARY METRICS ===
+nava_cv5_independent         | Acc:  89.52% | Macro F1: 0.8954 | Params: 2,062,305 | N=1785 | cuda:0
+nava_holdout_independent     | Acc:  89.36% | Macro F1: 0.8938 | Params: 2,062,305 | N=357 | cuda:0
+nava_cv5_shared              | Acc:  85.71% | Macro F1: 0.8579 | Params:    34,781 | N=1785 | cuda:1
+nava_cv5_dec_hamming         | Acc:  89.52% | Macro F1: 0.8956 | Params: 2,062,305 | N=1785 | cuda:0
+nava_cv5_dec_l1              | Acc:  89.52% | Macro F1: 0.8954 | Params: 2,062,305 | N=1785 | cuda:0
+nava_cv5_dec_bce             | Acc:  89.86% | Macro F1: 0.8988 | Params: 2,062,305 | N=1785 | cuda:0
+micm_cv5_independent         | Acc:  85.30% | Macro F1: 0.8334 | Params: 2,062,305 | N=1136 | cuda:0
+micm_zeroshot_from_nava      | Acc:  27.55% | Macro F1: 0.2666 | N=1136
+All outputs saved under: /kaggle/working/outputs

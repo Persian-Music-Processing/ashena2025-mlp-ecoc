@@ -32,9 +32,9 @@ flowchart LR
     B --> C1["MFCC (13)"]
     B --> C2["Chroma CQT (24)"]
     B --> C3["Mel Spectrogram dB (128)"]
-    C1 & C2 & C3 --> D["Temporal Mean & Per-Feature Scaling"]
-    D --> E["Concatenate (165-d Vector)"]
-    E --> F["JSON Feature Cache"]
+    C1 & C2 & C3 --> D["Temporal Mean"]
+    D --> E["JSON Feature Cache"]
+    E --> F["Split, Fit Scalers on Training Data, Concatenate (165-d)"]
     F --> G["ECOC Matrix (Exhaustive 7×63 or BCH)"]
     G --> H["Binary MLPs (165 → 165 → 32 → 1)"]
     H --> I["Soft/Hard Decoding (Euclidean / L1 / BCE / Hamming)"]
@@ -51,15 +51,16 @@ Key design choices (defaults in [`configs/default.yaml`](configs/default.yaml)):
 
 ## Reported Paper Results vs. Reproduction
 
-> *Kaggle GPU execution pending — reproduced metrics will be populated here once the Kaggle run finishes.*
+**The reported 96.32% NAVA accuracy was not reproduced.** The original Kaggle reader mislabeled 25 tracks with repeated file extensions. The [audit](results/README.md) separates the original runs, a paired training-label check and full retraining. The [fix](docs/datasets.md#nava-filename-issue-found-during-the-kaggle-run) works on the existing dataset without renaming or re-uploading audio.
 
-| Experiment | Dataset | Metric | Paper Reported | Reproduced |
-| :--- | :--- | :--- | :---: | :---: |
-| MLP-ECOC (Exhaustive 63-bit, `h2=32`) | NAVA (1,786 tracks) | Accuracy | **96.32%** (Table 5/6) | *Pending Kaggle run* |
-| MLP-ECOC (Exhaustive 63-bit, `h2=32`) | MICM (1,136 tracks) | Accuracy | **95%** (Table 8) | *Pending Kaggle run* |
-| BiLGNet (Ebrat et al., 2022) | NAVA | Accuracy | 92% (Table 9) | — |
-| DNN / AzarNet (RezezadehAzar et al., 2018) | MICM | Accuracy | 86% (Table 9) | — |
-| GMM + LDA (Baba Ali et al., 2019) | NAVA | Accuracy | 34% (Table 9) | — |
+| Experiment | Accuracy | Macro F1 |
+|---|---:|---:|
+| NAVA corrected, CPU, 80/20 holdout | 87.11% | 0.8738 |
+| NAVA corrected, CPU, five-fold track CV | 88.85% | 0.8885 |
+| NAVA corrected, CPU, five-fold artist-disjoint CV | 29.30% | 0.2838 |
+| MICM trained within dataset, Kaggle, five-fold CV | 85.30% | 0.8334 |
+
+In the corrected track-level CPU evaluation, 1,778 of 1,785 test tracks shared an artist ID with a fitting track. Use `--group-by-artist --cv-folds 5` to evaluate unseen artist IDs. The paper reports 95% on MICM (Table 8). Its transfer protocol is ambiguous.
 
 ---
 
@@ -135,7 +136,7 @@ python3 scripts/extract_features.py \
 ### 4. Train & Evaluate
 
 ```bash
-# Default: 5-fold stratified CV (leak-free OOF metrics across full dataset)
+# Default: 5-fold stratified CV (one held-out prediction per track)
 python3 scripts/train.py \
   --features-json data/nava_features.json \
   --config configs/default.yaml \

@@ -1,0 +1,51 @@
+[
+  {
+    "feature_set": "MFCC + chroma + mel spectrogram",
+    "input_dim": 165,
+    "reproduced_acc_pct": 89.52,
+    "macro_f1": 0.8953512907886401,
+    "paper_acc_pct": 96.32
+  },
+  {
+    "feature_set": "MFCC + mel spectrogram",
+    "input_dim": 141,
+    "reproduced_acc_pct": 88.4,
+    "macro_f1": 0.8843479382051626,
+    "paper_acc_pct": 93.84
+  },
+  {
+    "feature_set": "Chroma + mel spectrogram",
+    "input_dim": 152,
+    "reproduced_acc_pct": 89.8,
+    "macro_f1": 0.8983973603443351,
+    "paper_acc_pct": 91.22
+  },
+  {
+    "feature_set": "MFCC + chroma",
+    "input_dim": 37,
+    "reproduced_acc_pct": 85.21,
+    "macro_f1": 0.8527405392718476,
+    "paper_acc_pct": 90.23
+  },
+  {
+    "feature_set": "Mel spectrogram",
+    "input_dim": 128,
+    "reproduced_acc_pct": 88.29,
+    "macro_f1": 0.8832072521078482,
+    "paper_acc_pct": 88.68
+  },
+  {
+    "feature_set": "Chroma",
+    "input_dim": 24,
+    "reproduced_acc_pct": 78.26,
+    "macro_f1": 0.782977091905731,
+    "paper_acc_pct": 80.22
+  },
+  {
+    "feature_set": "MFCC",
+    "input_dim": 13,
+    "reproduced_acc_pct": 62.91,
+    "macro_f1": 0.6289946305962902,
+    "paper_acc_pct": 52.04
+  }
+]
