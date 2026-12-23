@@ -1,0 +1,19 @@
+{
+  "revision": "d0c5eff1235c50e79802beeb5473f9cf753cb53c",
+  "epochs": 20,
+  "seed": 42,
+  "devices": [
+    "cuda:0",
+    "cuda:1"
+  ],
+  "torch": "2.11.0+cu130",
+  "class_counts": [
+    278,
+    252,
+    272,
+    253,
+    217,
+    242,
+    271
+  ]
+}

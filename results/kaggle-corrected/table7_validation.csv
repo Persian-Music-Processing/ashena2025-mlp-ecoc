@@ -1,0 +1,8 @@
+name,features,paper_acc,validation_pct,n_val
+MFCC + chroma + mel spectrogram,"['mfcc', 'chroma', 'mel']",96.32,88.11,286
+MFCC + mel spectrogram,"['mfcc', 'mel']",93.84,87.76,286
+Chroma + mel spectrogram,"['chroma', 'mel']",91.22,88.46,286
+MFCC + chroma,"['mfcc', 'chroma']",90.23,85.66,286
+Mel spectrogram,['mel'],88.68,88.11,286
+Chroma,['chroma'],80.22,78.67,286
+MFCC,['mfcc'],52.04,60.14,286

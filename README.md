@@ -53,6 +53,8 @@ Key design choices (defaults in [`configs/default.yaml`](configs/default.yaml)):
 
 ## Reported Paper Results vs. Reproduction
 
+[Corrected Kaggle runs 17 and 18](results/kaggle-corrected/README.md) produced identical outputs. The primary NAVA holdout reached **86.83%** and the frozen model scored **27.64%** on MICM. The CPU benchmarks below use a separate execution.
+
 **The reported 96.32% NAVA accuracy was not reproduced.** The original Kaggle reader mislabeled 25 tracks with repeated file extensions. The [audit](results/README.md) separates the original runs, a paired training-label check and full retraining. The [fix](docs/datasets.md#nava-filename-issue-found-during-the-kaggle-run) works on the existing dataset without renaming or re-uploading audio.
 
 | Experiment | Accuracy | Macro F1 |
