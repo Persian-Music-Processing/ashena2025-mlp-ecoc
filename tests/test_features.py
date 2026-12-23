@@ -1,5 +1,6 @@
 """Unit tests for audio feature extraction, label parsing, MICM deduplication, and scaling."""
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -70,6 +71,30 @@ def test_infer_label_from_path(path_str: str, expected_dastgah: str, expected_la
     meta = infer_label_from_path(path_str)
     assert meta["dastgah"] == expected_dastgah
     assert meta["label"] == expected_label
+
+
+@pytest.mark.parametrize("d_id,name", [(3, "Homayoun"), (4, "Rast-Panjgah")])
+def test_nava_double_extension(d_id, name):
+    meta = infer_label_from_path(f"nava-persian-music-dataset/Data/0_{d_id}_03_0.mp3.mp3")
+    assert meta == {
+        "label": d_id, "dastgah": name, "instrument": "Tar", "artist_id": 3, "track_id": 0
+    }
+
+
+@pytest.mark.parametrize("filename", ["0_9_03_0.mp3", "0_3_03_bad.mp3"])
+def test_invalid_numeric_filename_does_not_inherit_nava(filename):
+    with pytest.raises(ValueError):
+        infer_label_from_path(f"nava-persian-music-dataset/Data/{filename}")
+
+
+def test_reject_stale_nava_cache(tmp_path):
+    cache = tmp_path / "stale.json"
+    cache.write_text(json.dumps({
+        "metadata": {"dataset": "nava"},
+        "records": [{"path": "Data/0_3_03_0.mp3.mp3", "label": 5}],
+    }))
+    with pytest.raises(ValueError, match="NAVA label mismatch"):
+        load_feature_json(cache)
 
 
 def test_discover_micm_tracks_deduplicates_and_remaps(tmp_path: Path):

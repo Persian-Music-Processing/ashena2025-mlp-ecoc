@@ -26,7 +26,8 @@ from .utils import load_json, save_json
 logger = logging.getLogger(__name__)
 
 AUDIO_EXTENSIONS = {".mp3", ".wav", ".flac", ".ogg", ".m4a"}
-_NAVA_FILENAME_RE = re.compile(r"^(\d+)_(\d+)_(\d+)_(\d+)$")
+# Some NAVA tracks end in .mp3.mp3, so Path.stem still contains one suffix.
+_NAVA_FILENAME_RE = re.compile(r"^(\d+)_(\d+)_(\d+)_(\d+)(?:\.mp3)?$", re.IGNORECASE)
 
 
 def extract_track_features(
@@ -129,6 +130,12 @@ def infer_label_from_path(audio_path: str | Path) -> dict[str, Any]:
                 "artist_id": artist_id,
                 "track_id": track_id,
             }
+        raise ValueError(f"Invalid Dastgah ID in NAVA filename: {audio_path}")
+
+    # Never interpret a dataset directory such as nava-persian-music-dataset
+    # as a class when the numeric filename is malformed.
+    if re.match(r"^\d+_\d+_", stem):
+        raise ValueError(f"Malformed NAVA filename: {audio_path}")
 
     # Try textual alias matching on filename, then parent directory names.
     candidates = [stem, p.parent.name, p.parent.parent.name]
@@ -340,6 +347,16 @@ def load_feature_json(
     records = payload["records"]
     if not records:
         raise ValueError(f"Feature JSON contains no records: {json_path}")
+
+    if payload.get("metadata", {}).get("dataset") == "nava":
+        for record in records:
+            filename = record["path"].replace("\\", "/").split("/")[-1]
+            if _NAVA_FILENAME_RE.fullmatch(Path(filename).stem):
+                if infer_label_from_path(filename)["label"] != int(record["label"]):
+                    raise ValueError(
+                        f"NAVA label mismatch for {filename}. Regenerate the feature cache "
+                        "or rebuild its labels from the numeric filenames before training."
+                    )
 
     subset = [f.strip().lower() for f in feature_subset]
     valid = {"mfcc", "chroma", "mel"}
